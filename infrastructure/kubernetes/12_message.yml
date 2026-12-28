@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: message-deployment
+  namespace: banking-platform
+  labels:
+    app: message
+    app.kubernetes.io/name: message
+    app.kubernetes.io/part-of: banking-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: message
+  template:
+    metadata:
+      labels:
+        app: message
+        app.kubernetes.io/name: message
+        app.kubernetes.io/part-of: banking-platform
+    spec:
+      containers:
+      - name: message
+        image: banking-platform/message:local
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: OTEL_SERVICE_NAME
+          value: "message"
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: banking-platform-configmap
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          valueFrom:
+            configMapKeyRef:
+              name: banking-platform-configmap
+              key: OTEL_EXPORTER_OTLP_PROTOCOL
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          valueFrom:
+            configMapKeyRef:
+              name: banking-platform-configmap
+              key: OTEL_RESOURCE_ATTRIBUTES
+        - name: SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: banking-platform-configmap
+              key: KAFKA_BROKER
+        resources:
+          requests:
+            cpu: 250m
+            memory: 384Mi
+          limits:
+            cpu: 500m
+            memory: 700Mi
